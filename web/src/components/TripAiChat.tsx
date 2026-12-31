@@ -258,13 +258,10 @@ export function TripAiChat({ onNavigate, onPlanDestination }: TripAiChatProps) {
       {viewMode === 'closed' && (
         <button
           type="button"
+          className="pl-destina-fab"
           onClick={() => setViewMode('mini')}
           aria-label="Open Destina AI"
           style={{
-            position: 'fixed',
-            right: 22,
-            bottom: 22,
-            zIndex: 950,
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
@@ -292,27 +289,21 @@ export function TripAiChat({ onNavigate, onPlanDestination }: TripAiChatProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.2 }}
-            className="pl-glass-card"
+            className={isFullscreen ? 'pl-glass-card' : 'pl-glass-card pl-destina-mini'}
             style={
               isFullscreen
                 ? {
                     position: 'fixed',
-                    inset: 14,
+                    inset: 10,
                     zIndex: 1150,
                     display: 'flex',
                     flexDirection: 'row',
                     overflow: 'hidden',
-                    borderRadius: 24,
+                    borderRadius: 22,
                     background: 'var(--bg-card)',
                     boxShadow: '0 32px 90px rgba(0, 0, 0, 0.45)',
                   }
                 : {
-                    position: 'fixed',
-                    right: 20,
-                    bottom: 20,
-                    width: 'min(425px, calc(100vw - 26px))',
-                    height: 'min(610px, calc(100vh - 90px))',
-                    zIndex: 1100,
                     display: 'flex',
                     flexDirection: 'column',
                     overflow: 'hidden',

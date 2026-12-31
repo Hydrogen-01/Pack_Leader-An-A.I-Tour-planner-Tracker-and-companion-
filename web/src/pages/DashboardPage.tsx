@@ -944,8 +944,8 @@ export function DashboardPage({
       <div className="pl-dashboard-grid">
         {/* LEFT COLUMN: Quick Action Cards + Live Corridor Map Overview */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-          {/* 4 Compact Quick Actions */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 12 }}>
+          {/* 4 Compact Quick Actions (4-col desktop, 2x2 mobile) */}
+          <div className="pl-dash-quick-grid">
             <div onClick={onOpenPlanRide} className="card card-interactive" style={{ cursor: 'pointer', padding: '14px' }}>
               <div style={{
                 width: 34, height: 34, borderRadius: 9, background: 'var(--orange-tint)',
