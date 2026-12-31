@@ -185,25 +185,20 @@ export function AuthPage() {
     }
   };
 
-  const handleGooglePlaceholder = () => {
-    setError('');
-    setSuggestCreateAccount(false);
-    const clientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
-    if (!clientId) {
-      setOauthNotice('Google Sign-In is wired and ready. Add VITE_GOOGLE_CLIENT_ID & GOOGLE_CLIENT_ID in your deployment env to activate live OAuth.');
-      return;
-    }
+  const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+  const googleBtnRef = React.useRef<HTMLDivElement>(null);
 
-    const triggerPrompt = () => {
+  React.useEffect(() => {
+    if (!googleClientId) return;
+
+    const initGoogle = () => {
       const g = (window as any).google;
-      if (!g?.accounts?.id) {
-        setOauthNotice('Google Sign-In SDK could not load. Please try again or use Email.');
-        return;
-      }
+      if (!g?.accounts?.id || !googleBtnRef.current) return;
       g.accounts.id.initialize({
-        client_id: clientId,
+        client_id: googleClientId,
         callback: async (response: { credential?: string }) => {
           if (!response?.credential) return;
+          setError('');
           setLoading(true);
           try {
             await signInWithGoogle(response.credential);
@@ -214,19 +209,39 @@ export function AuthPage() {
           }
         },
       });
-      g.accounts.id.prompt();
+      googleBtnRef.current.innerHTML = '';
+      g.accounts.id.renderButton(googleBtnRef.current, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: 360,
+      });
     };
 
     if ((window as any).google?.accounts?.id) {
-      triggerPrompt();
+      initGoogle();
     } else {
+      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+      if (existing) {
+        existing.addEventListener('load', initGoogle);
+        return () => existing.removeEventListener('load', initGoogle);
+      }
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
-      script.onload = triggerPrompt;
+      script.defer = true;
+      script.onload = initGoogle;
       script.onerror = () => setOauthNotice('Could not reach Google Sign-In. Check your internet connection.');
       document.head.appendChild(script);
     }
+  }, [googleClientId, signInWithGoogle]);
+
+  const handleGooglePlaceholder = () => {
+    setError('');
+    setSuggestCreateAccount(false);
+    setOauthNotice('Add VITE_GOOGLE_CLIENT_ID in web/.env and GOOGLE_CLIENT_ID in backend/.env, then restart both servers to enable live Google Sign-In.');
   };
 
   const handleForgotSubmit = (e: React.FormEvent) => {
@@ -587,34 +602,28 @@ export function AuthPage() {
             </div>
           )}
 
-          {/* Continue with Google (OAuth Wired) */}
-          <button
-            type="button"
-            onClick={handleGooglePlaceholder}
-            className="btn btn-secondary"
-            style={{
-              width: '100%',
-              padding: '10px 14px',
-              fontSize: 13,
-              fontWeight: 600,
-              justifyContent: 'center',
-              gap: 9,
-              borderRadius: 10,
-            }}
-          >
-            <GoogleIcon />
-            <span>Continue with Google</span>
-            <span style={{
-              fontSize: 10,
-              fontWeight: 700,
-              color: 'var(--text-muted)',
-              background: 'var(--bg-elevated)',
-              padding: '1px 6px',
-              borderRadius: 999,
-            }}>
-              Soon
-            </span>
-          </button>
+          {/* Continue with Google (Official GIS button when configured, clean fallback otherwise) */}
+          {googleClientId ? (
+            <div ref={googleBtnRef} style={{ width: '100%', display: 'flex', justifyContent: 'center', minHeight: 42 }} />
+          ) : (
+            <button
+              type="button"
+              onClick={handleGooglePlaceholder}
+              className="btn btn-secondary"
+              style={{
+                width: '100%',
+                padding: '10px 14px',
+                fontSize: 13,
+                fontWeight: 600,
+                justifyContent: 'center',
+                gap: 9,
+                borderRadius: 10,
+              }}
+            >
+              <GoogleIcon />
+              <span>Continue with Google</span>
+            </button>
+          )}
 
           <AnimatePresence>
             {oauthNotice && (
